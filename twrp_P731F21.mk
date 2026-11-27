@@ -12,9 +12,6 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/base.mk)
 # Inherit device configuration
 $(call inherit-product, $(DEVICE_PATH)/device.mk)
 
-# Inherit OrangeFox-specific settings
-$(call inherit-product-if-exists, $(DEVICE_PATH)/fox_P731F21.mk)
-
 # Inherit from TWRP common
 $(call inherit-product, vendor/twrp/config/common.mk)
 
