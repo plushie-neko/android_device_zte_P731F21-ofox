@@ -7,12 +7,14 @@ FDEVICE="P731F21"
 
 fox_get_target_device() {
     local chkdev
-    chkdev=$(echo "$BASH_SOURCE" | grep -w "$FDEVICE")
+    chkdev=$(echo "${BASH_SOURCE[0]:-}" | grep -w "$FDEVICE" || true)
     if [ -n "$chkdev" ]; then
         FOX_BUILD_DEVICE="$FDEVICE"
     else
-        chkdev=$(set | grep BASH_ARGV | grep -w "$FDEVICE")
-        [ -n "$chkdev" ] && FOX_BUILD_DEVICE="$FDEVICE"
+        chkdev=$(set | grep BASH_ARGV | grep -w "$FDEVICE" || true)
+        if [ -n "$chkdev" ]; then
+            FOX_BUILD_DEVICE="$FDEVICE"
+        fi
     fi
 }
 

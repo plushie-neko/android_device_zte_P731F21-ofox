@@ -72,14 +72,15 @@ jobs:
 
       - name: Build OrangeFox (bootimage)
         run: |
-          cd "$HOME/fox_work"
+          set +e
+          cd "$HOME/fox_work" || exit 1
           export ALLOW_MISSING_DEPENDENCIES=true
           export OF_MAINTAINER="${{ inputs.maintainer || 'plushie-neko' }}"
           export FOX_BUILD_TYPE="${{ inputs.build_type || 'Unofficial' }}"
+          export FOX_BUILD_DEVICE="P731F21"
           source build/envsetup.sh
-          source device/zte/P731F21/vendorsetup.sh P731F21
-          lunch twrp_P731F21-eng
-          mka -j"$(nproc)" bootimage
+          lunch twrp_P731F21-eng || exit 1
+          mka -j"$(nproc)" bootimage || exit 1
 
       - name: Verify Boot Image Size & Collect Artifacts
         run: |
