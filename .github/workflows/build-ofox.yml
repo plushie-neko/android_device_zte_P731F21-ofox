@@ -1,0 +1,105 @@
+name: Build OrangeFox Recovery (ZTE Blade L9 - P731F21)
+
+on:
+  workflow_dispatch:
+    inputs:
+      fox_branch:
+        description: "OrangeFox sync branch (e.g. 12.1)"
+        required: true
+        default: "12.1"
+      build_type:
+        description: "FOX_BUILD_TYPE (Unofficial / Beta / Stable)"
+        required: true
+        default: "Unofficial"
+      maintainer:
+        description: "OF_MAINTAINER"
+        required: true
+        default: "plushie-neko"
+
+jobs:
+  build:
+    name: Build OrangeFox (P731F21)
+    runs-on: ubuntu-22.04
+    timeout-minutes: 240
+
+    steps:
+      - name: Free Disk Space
+        run: |
+          df -h
+          sudo rm -rf \
+            /usr/share/dotnet \
+            /usr/local/lib/android \
+            /opt/ghc \
+            /opt/hostedtoolcache/CodeQL \
+            /usr/local/share/boost \
+            /usr/share/swift
+          sudo apt-get clean
+          df -h
+
+      - name: Install Build Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            aria2 bc bison build-essential ccache cpio curl flex \
+            g++-multilib gcc-multilib git git-lfs gnupg gperf jq \
+            liblz4-tool libncurses5 libsdl1.2-dev libssl-dev libxml2 \
+            libxml2-utils lzop pngcrush python3 python-is-python3 \
+            rsync schedtool squashfs-tools unzip xsltproc zip zlib1g-dev
+          mkdir -p "$HOME/bin"
+          curl -sSL https://storage.googleapis.com/git-repo-downloads/repo -o "$HOME/bin/repo"
+          chmod a+x "$HOME/bin/repo"
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+          git config --global user.name "OrangeFox CI"
+          git config --global user.email "ci@users.noreply.github.com"
+          git config --global color.ui false
+
+      - name: Checkout Device Tree
+        uses: actions/checkout@v4
+        with:
+          path: device_tree
+
+      - name: Sync OrangeFox Sources
+        run: |
+          git clone https://gitlab.com/OrangeFox/sync.git "$HOME/OrangeFox_sync"
+          cd "$HOME/OrangeFox_sync"
+          ./orangefox_sync.sh --branch "${{ inputs.fox_branch || '12.1' }}" --path "$HOME/fox_work"
+
+      - name: Place Device Tree into OrangeFox Workspace
+        run: |
+          mkdir -p "$HOME/fox_work/device/zte"
+          rm -rf "$HOME/fox_work/device/zte/P731F21"
+          cp -a "$GITHUB_WORKSPACE/device_tree" "$HOME/fox_work/device/zte/P731F21"
+
+      - name: Build OrangeFox (bootimage)
+        run: |
+          cd "$HOME/fox_work"
+          export ALLOW_MISSING_DEPENDENCIES=true
+          export OF_MAINTAINER="${{ inputs.maintainer || 'plushie-neko' }}"
+          export FOX_BUILD_TYPE="${{ inputs.build_type || 'Unofficial' }}"
+          source build/envsetup.sh
+          source device/zte/P731F21/vendorsetup.sh P731F21
+          lunch twrp_P731F21-eng
+          mka -j"$(nproc)" bootimage
+
+      - name: Verify Boot Image Size & Collect Artifacts
+        run: |
+          OUT="$HOME/fox_work/out/target/product/P731F21"
+          mkdir -p "$GITHUB_WORKSPACE/artifacts"
+          ls -lh "$OUT"/boot.img "$OUT"/OrangeFox-*.zip "$OUT"/OrangeFox-*.img 2>/dev/null || true
+          BOOT_SIZE=$(stat -c%s "$OUT/boot.img")
+          echo "boot.img size: $BOOT_SIZE bytes (partition limit: 36700160 bytes)"
+          if [ "$BOOT_SIZE" -gt 36700160 ]; then
+            echo "::error::boot.img exceeds 35 MiB partition size!"
+            exit 1
+          fi
+          cp -v "$OUT"/boot.img "$GITHUB_WORKSPACE/artifacts/OrangeFox-P731F21-boot.img"
+          cp -v "$OUT"/OrangeFox-*.zip "$GITHUB_WORKSPACE/artifacts/" 2>/dev/null || true
+          cp -v "$OUT"/OrangeFox-*.img "$GITHUB_WORKSPACE/artifacts/" 2>/dev/null || true
+          (cd "$GITHUB_WORKSPACE/artifacts" && sha256sum * > SHA256SUMS.txt)
+
+      - name: Upload Build Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: OrangeFox-ZTE-Blade-L9-P731F21
+          path: artifacts/
+          retention-days: 30

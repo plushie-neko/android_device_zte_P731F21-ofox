@@ -1,0 +1,19 @@
+# Recovery init script for ZTE Blade L9 (P731F21 / sp7731e_1h10)
+
+on early-init
+    # Ensure standard bootdevice symlink for recovery & fastbootd
+    symlink /dev/block/platform/soc/soc:ap-ahb/20600000.sdio /dev/block/bootdevice
+    mkdir /mnt/vendor 0755 root root
+
+on init
+    setprop sys.usb.controller musb-hdrc.0.auto
+    setprop sys.usb.configfs 1
+    chmod 0664 /sys/class/backlight/sprd_backlight/brightness
+
+on fs
+    wait /dev/block/platform/soc/soc:ap-ahb/20600000.sdio
+    symlink /dev/block/platform/soc/soc:ap-ahb/20600000.sdio /dev/block/bootdevice
+
+on boot
+    # Start standard health & USB gadget services
+    setprop sys.usb.config adb

@@ -1,0 +1,24 @@
+# ZTE Blade L9 (P731F21 / sp7731e_1h10) Recovery Properties
+ro.product.device=P731F21
+ro.product.name=P731F21_1
+ro.product.model=ZTE Blade L9
+ro.product.brand=ZTE
+ro.product.manufacturer=ZTE
+ro.board.platform=sp7731e
+ro.hardware=sp7731e_1h10
+
+# USB ConfigFS controller
+sys.usb.controller=musb-hdrc.0.auto
+sys.usb.configfs=1
+
+# Dynamic partitions & A/B
+ro.boot.dynamic_partitions=true
+
+# Crypto (Adiantum FBE v2 + metadata encryption)
+ro.crypto.volume.filenames_mode=adiantum
+ro.crypto.dm_default_key.options_format.version=2
+
+# ADB in recovery
+ro.adb.secure=0
+ro.secure=0
+ro.debuggable=1
