@@ -45,8 +45,8 @@ BOARD_MKBOOTIMG_ARGS += --tags_offset $(BOARD_KERNEL_TAGS_OFFSET)
 BOARD_MKBOOTIMG_ARGS += --dtb_offset $(BOARD_DTB_OFFSET)
 BOARD_MKBOOTIMG_ARGS += --header_version $(BOARD_BOOT_HEADER_VERSION)
 
-# Kernel only has CONFIG_RD_GZIP=y (do NOT use LZMA/LZ4 ramdisk)
-BOARD_RAMDISK_USE_LZMA := false
+# Custom BakaSU 4.14.193+ kernel has CONFIG_RD_LZMA=y so LZMA ramdisk fits comfortably inside 35 MiB boot_a
+BOARD_RAMDISK_USE_LZMA := true
 
 # A/B Recovery-as-boot (no dedicated recovery partition; vendor_boot is empty)
 AB_OTA_UPDATER := true
@@ -70,9 +70,10 @@ BOARD_SUPER_PARTITION_GROUPS := group_unisoc
 BOARD_GROUP_UNISOC_SIZE := 2591031296
 BOARD_GROUP_UNISOC_PARTITION_LIST := system system_ext vendor product
 
-# AVB
+# AVB (match stock boot_a rollback index 1 so Unisoc vbmeta_a chain accepts boot_a when unlocked)
 BOARD_AVB_ENABLE := true
 BOARD_AVB_MAKE_VBMETA_IMAGE_ARGS += --flags 3
+BOARD_AVB_BOOT_ADD_HASH_FOOTER_ARGS += --rollback_index 1
 
 # Filesystem & Copyout
 TARGET_USERIMAGES_USE_EXT4 := true
@@ -98,7 +99,7 @@ TARGET_SYSTEM_PROP += $(DEVICE_PATH)/system.prop
 
 # TWRP / OrangeFox UI & Hardware
 TW_THEME := portrait_hdpi
-TW_EXTRA_LANGUAGES := true
+TW_EXTRA_LANGUAGES := false
 TW_SCREEN_BLANK_ON_BOOT := true
 TW_INPUT_BLACKLIST := "hbtp_vm"
 TW_USE_TOOLBOX := true

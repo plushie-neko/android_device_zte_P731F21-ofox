@@ -43,8 +43,8 @@ jobs:
             aria2 bc bison build-essential ccache cpio curl flex \
             g++-multilib gcc-multilib git git-lfs gnupg gperf jq \
             liblz4-tool libncurses5 libsdl1.2-dev libssl-dev libxml2 \
-            libxml2-utils lzop pngcrush python3 python-is-python3 \
-            rsync schedtool squashfs-tools unzip xsltproc zip zlib1g-dev
+            libxml2-utils lzma lzop pngcrush python3 python-is-python3 \
+            rsync schedtool squashfs-tools unzip xsltproc xz-utils zip zlib1g-dev
           mkdir -p "$HOME/bin"
           curl -sSL https://storage.googleapis.com/git-repo-downloads/repo -o "$HOME/bin/repo"
           chmod a+x "$HOME/bin/repo"
