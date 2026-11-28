@@ -3,11 +3,11 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
 
-# Screen settings (480x960 18:9, no notch)
-OF_SCREEN_H := 960
-OF_STATUS_H := 40
-OF_STATUS_INDENT_LEFT := 24
-OF_STATUS_INDENT_RIGHT := 24
+# Screen settings (480x960 18:9, no notch — OrangeFox uses 1080px base canvas: 1080 * 960/480 = 2160)
+OF_SCREEN_H := 2160
+OF_STATUS_H := 72
+OF_STATUS_INDENT_LEFT := 48
+OF_STATUS_INDENT_RIGHT := 48
 OF_CLOCK_POS := 1
 OF_HIDE_NOTCH := 0
 OF_USE_GREEN_LED := 0
