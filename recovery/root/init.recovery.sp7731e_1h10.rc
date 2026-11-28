@@ -4,16 +4,43 @@ on early-init
     # Ensure standard bootdevice symlink for recovery & fastbootd
     symlink /dev/block/platform/soc/soc:ap-ahb/20600000.sdio /dev/block/bootdevice
     mkdir /mnt/vendor 0755 root root
+    mkdir /tmp/misc 0770 root root
+    mkdir /tmp/misc/keystore 0770 root root
 
 on init
     setprop sys.usb.controller musb-hdrc.0.auto
     setprop sys.usb.configfs 1
     chmod 0664 /sys/class/backlight/sprd_backlight/brightness
+    setprop crypto.ready 1
 
 on fs
     wait /dev/block/platform/soc/soc:ap-ahb/20600000.sdio
     symlink /dev/block/platform/soc/soc:ap-ahb/20600000.sdio /dev/block/bootdevice
+    wait /dev/trusty-ipc-dev0
+    chmod 0660 /dev/trusty-ipc-dev0
 
 on boot
     # Start standard health & USB gadget services
     setprop sys.usb.config adb
+
+on property:hwservicemanager.ready=true
+    start vendor.unisoc.keymaster-4-1
+    start vendor.gatekeeper-1-0
+
+on property:twrp.all.users.decrypted=true
+    stop vendor.unisoc.keymaster-4-1
+    stop vendor.gatekeeper-1-0
+
+service vendor.unisoc.keymaster-4-1 /vendor/bin/hw/android.hardware.keymaster@4.1-unisoc.service
+    user root
+    group root
+    setenv LD_LIBRARY_PATH /vendor/lib:/system/lib
+    disabled
+    seclabel u:r:recovery:s0
+
+service vendor.gatekeeper-1-0 /vendor/bin/hw/android.hardware.gatekeeper@1.0-service.trusty
+    user root
+    group root
+    setenv LD_LIBRARY_PATH /vendor/lib:/system/lib
+    disabled
+    seclabel u:r:recovery:s0

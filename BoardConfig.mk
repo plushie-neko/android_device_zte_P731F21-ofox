@@ -100,7 +100,7 @@ TARGET_SYSTEM_PROP += $(DEVICE_PATH)/system.prop
 # TWRP / OrangeFox UI & Hardware
 TW_THEME := portrait_hdpi
 TW_EXTRA_LANGUAGES := false
-TW_SCREEN_BLANK_ON_BOOT := true
+TW_NO_SCREEN_BLANK := false
 TW_INPUT_BLACKLIST := "hbtp_vm"
 TW_USE_TOOLBOX := true
 TW_HAS_NO_RECOVERY_PARTITION := true

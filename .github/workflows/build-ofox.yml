@@ -64,11 +64,14 @@ jobs:
           cd "$HOME/OrangeFox_sync"
           ./orangefox_sync.sh --branch "${{ inputs.fox_branch || '12.1' }}" --path "$HOME/fox_work"
 
-      - name: Place Device Tree into OrangeFox Workspace
+      - name: Place Device Tree & Apply Unisoc Legacy-KMS DRM Patch
         run: |
           mkdir -p "$HOME/fox_work/device/zte"
           rm -rf "$HOME/fox_work/device/zte/P731F21"
           cp -a "$GITHUB_WORKSPACE/device_tree" "$HOME/fox_work/device/zte/P731F21"
+          # Replace Qualcomm/SDE atomic DRM path with Unisoc sprd-drm legacy KMS (drmModeSetCrtc/PageFlip)
+          cp -v "$GITHUB_WORKSPACE/device_tree/patches/graphics_drm.cpp" \
+            "$HOME/fox_work/bootable/recovery/minuitwrp/graphics_drm.cpp"
 
       - name: Build OrangeFox (bootimage)
         run: |
